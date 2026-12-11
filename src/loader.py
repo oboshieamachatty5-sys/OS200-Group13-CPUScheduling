@@ -24,10 +24,54 @@ class Process:
     def post_init(self):
         self.remaining_time = self.burst_time
 
-        
+
 @dataclass
 class SimulationResult:
     algorithm: str
     gantt: List[Tuple[str, int, int]]
     processes: List[Process]
     metrics: Dict[str, float]
+    
+def load_processes(file_path: str) -> List[Process]:
+    path = Path(file_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Input file not found: {file_path}")
+
+    ext = path.suffix.lower()
+    processes: List[Process] = []
+
+    if ext == ".json":
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        for item in data:
+            processes.append(
+                Process(
+                    pid=str(item["pid"]).strip(),
+                    arrival_time=int(item["arrival_time"]),
+                    burst_time=int(item["burst_time"]),
+                    priority=int(item.get("priority", 1)),
+                )
+            )
+    elif ext == ".csv":
+        with open(path, "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                processes.append(
+                    Process(
+                        pid=str(row["pid"]).strip(),
+                        arrival_time=int(row["arrival_time"]),
+                        burst_time=int(row["burst_time"]),
+                        priority=int(row.get("priority", 1)),
+                    )
+                )
+    else:
+        raise ValueError("Unsupported file format. Please select a .json or .csv file.")
+
+    if not processes:
+        raise ValueError("The selected input file contains no processes.")
+
+    for p in processes:
+        if p.arrival_time < 0 or p.burst_time <= 0:
+            raise ValueError(f"Invalid arrival/burst values for process {p.pid}.")
+
+    return sorted(processes, key=lambda p: (p.arrival_time, p.pid))    
