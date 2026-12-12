@@ -36,3 +36,21 @@ def merge_gantt(raw: List[Tuple[str, int, int]]) -> List[Tuple[str, int, int]]:
         else:
             merged.append((label, start, end))
     return merged
+
+def run_fcfs(input_processes: List[Process]) -> SimulationResult:
+    procs = copy.deepcopy(input_processes)
+    procs.sort(key=lambda p: (p.arrival_time, p.pid))
+    gantt: List[Tuple[str, int, int]] = []
+    time = 0
+
+    for p in procs:
+        if time < p.arrival_time:
+            gantt.append(("IDLE", time, p.arrival_time))
+            time = p.arrival_time
+        p.start_time = time
+        time += p.burst_time
+        p.completion_time = time
+        p.remaining_time = 0
+        gantt.append((p.pid, p.start_time, p.completion_time))
+
+    return finalize_metrics("FCFS", gantt, procs)
