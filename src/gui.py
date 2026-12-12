@@ -40,3 +40,35 @@ class SchedulerApp:
     def _on_close(self):
         plt.close("all")
         self.root.destroy()
+        
+    def _build_ui(self):
+        ctrl = ttk.Frame(self.root, padding=10)
+        ctrl.pack(fill=tk.X)
+
+        ttk.Label(ctrl, text="Input File:").pack(side=tk.LEFT)
+        ttk.Entry(ctrl, textvariable=self.file_path, width=38).pack(side=tk.LEFT, padx=5)
+        ttk.Button(ctrl, text="Browse", command=self.browse_file).pack(side=tk.LEFT, padx=5)
+
+        ttk.Label(ctrl, text="Quantum:").pack(side=tk.LEFT, padx=(15, 2))
+        ttk.Spinbox(ctrl, from_=1, to=20, textvariable=self.quantum_var, width=5).pack(side=tk.LEFT)
+
+        ttk.Label(ctrl, text="Aging:").pack(side=tk.LEFT, padx=(10, 2))
+        ttk.Spinbox(ctrl, from_=1, to=20, textvariable=self.aging_var, width=5).pack(side=tk.LEFT)
+
+        ttk.Label(ctrl, text="Context Switch:").pack(side=tk.LEFT, padx=(10, 2))
+        ttk.Spinbox(ctrl, from_=0, to=10, textvariable=self.cs_var, width=5).pack(side=tk.LEFT)
+
+        ttk.Button(ctrl, text="Run / Update", command=self.run_simulation).pack(side=tk.LEFT, padx=15)
+
+        table_frame = ttk.LabelFrame(self.root, text="Metrics Comparison Table", padding=8)
+        table_frame.pack(fill=tk.X, padx=10, pady=5)
+
+        self.table_text = tk.Text(table_frame, height=9, font=("Courier New", 10))
+        self.table_text.pack(fill=tk.X)
+
+        chart_frame = ttk.LabelFrame(self.root, text="Step-by-Step Gantt Charts", padding=8)
+        chart_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+
+        self.fig, self.ax = plt.subplots(figsize=(10, 4.5))
+        self.canvas = FigureCanvasTkAgg(self.fig, master=chart_frame)
+        self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
