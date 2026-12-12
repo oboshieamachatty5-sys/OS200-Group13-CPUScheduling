@@ -40,7 +40,7 @@ class SchedulerApp:
     def _on_close(self):
         plt.close("all")
         self.root.destroy()
-        
+
     def _build_ui(self):
         ctrl = ttk.Frame(self.root, padding=10)
         ctrl.pack(fill=tk.X)
@@ -72,3 +72,28 @@ class SchedulerApp:
         self.fig, self.ax = plt.subplots(figsize=(10, 4.5))
         self.canvas = FigureCanvasTkAgg(self.fig, master=chart_frame)
         self.canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
+
+    def browse_file(self):
+        selected = filedialog.askopenfilename(
+            initialdir=str(PROJECT_ROOT / "data"),
+            filetypes=[("JSON/CSV Files", "*.json *.csv")],
+        )
+    if selected:
+            self.file_path.set(selected)
+            self.run_simulation()
+
+    def run_simulation(self):
+        try:
+            processes = load_processes(self.file_path.get())
+            results = run_all_algorithms(
+                processes,
+                quantum=self.quantum_var.get(),
+                aging_interval=self.aging_var.get(),
+                context_switch=self.cs_var.get(),
+            )
+        except Exception as e:
+            messagebox.showerror("Simulation Error", str(e))
+            return
+
+        self.table_text.delete("1.0", tk.END)
+        self.table_text.insert(tk.END, format_comparison_table(results))
