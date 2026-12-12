@@ -54,3 +54,27 @@ def run_fcfs(input_processes: List[Process]) -> SimulationResult:
         gantt.append((p.pid, p.start_time, p.completion_time))
 
     return finalize_metrics("FCFS", gantt, procs)
+def run_sjf(input_processes: List[Process]) -> SimulationResult:
+    procs = copy.deepcopy(input_processes)
+    n = len(procs)
+    completed = 0
+    time = 0
+    gantt: List[Tuple[str, int, int]] = []
+
+    while completed < n:
+        ready = [p for p in procs if p.arrival_time <= time and p.remaining_time > 0]
+        if not ready:
+            next_arrival = min(p.arrival_time for p in procs if p.remaining_time > 0)
+            gantt.append(("IDLE", time, next_arrival))
+            time = next_arrival
+            continue
+
+        current = min(ready, key=lambda p: (p.burst_time, p.arrival_time, p.pid))
+        current.start_time = time
+        time += current.burst_time
+        current.completion_time = time
+        current.remaining_time = 0
+        completed += 1
+        gantt.append((current.pid, current.start_time, current.completion_time))
+
+    return finalize_metrics("SJF (Non-Preemptive)", gantt, procs)    
