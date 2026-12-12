@@ -1,0 +1,38 @@
+"""
+Owner: Member 1 (Name: [Member 1 Full Name], Index: [Member 1 Index])
+Module 1: FCFS, Non-Preemptive SJF, and Preemptive SRTF
+"""
+import copy
+from typing import List, Tuple
+from src.loader import Process, SimulationResult
+
+def finalize_metrics(algorithm: str, gantt: List[Tuple[str, int, int]], processes: List[Process]) -> SimulationResult:
+    n = len(processes)
+    total_time = gantt[-1][2] if gantt else 0
+    busy_time = sum(end - start for label, start, end in gantt if label not in ("IDLE", "CS"))
+
+    for p in processes:
+        p.turnaround_time = p.completion_time - p.arrival_time
+        p.waiting_time = p.turnaround_time - p.burst_time
+        p.response_time = p.start_time - p.arrival_time
+
+    metrics = {
+        "avg_waiting": round(sum(p.waiting_time for p in processes) / n, 2),
+        "avg_turnaround": round(sum(p.turnaround_time for p in processes) / n, 2),
+        "avg_response": round(sum(p.response_time for p in processes) / n, 2),
+        "cpu_utilization": round((busy_time / total_time * 100) if total_time > 0 else 0.0, 2),
+        "total_time": total_time,
+    }
+    return SimulationResult(algorithm=algorithm, gantt=gantt, processes=processes, metrics=metrics)
+
+def merge_gantt(raw: List[Tuple[str, int, int]]) -> List[Tuple[str, int, int]]:
+    if not raw:
+        return []
+    merged = [raw[0]]
+    for label, start, end in raw[1:]:
+        prev_label, prev_start, prev_end = merged[-1]
+        if label == prev_label and start == prev_end:
+            merged[-1] = (prev_label, prev_start, end)
+        else:
+            merged.append((label, start, end))
+    return merged
