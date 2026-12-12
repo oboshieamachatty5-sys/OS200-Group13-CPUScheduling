@@ -5,6 +5,7 @@ Main Project Task: Interactive Visual GUI + Live Parameter Controls + Gantt Char
 import sys
 from pathlib import Path
 
+
 PROJECT_ROOT = Path(file).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -97,3 +98,42 @@ class SchedulerApp:
 
         self.table_text.delete("1.0", tk.END)
         self.table_text.insert(tk.END, format_comparison_table(results))
+
+        self.ax.clear()
+        colors = plt.cm.tab10.colors
+        pid_colors = {}
+
+        for row_idx, res in enumerate(reversed(results)):
+            for label, start, end in res.gantt:
+                if label == "IDLE":
+                    color = "#e0e0e0"
+                elif label == "CS":
+                    color = "#ff6b6b"
+                else:
+                    if label not in pid_colors:
+                        pid_colors[label] = colors[len(pid_colors) % len(colors)]
+                    color = pid_colors[label]
+                    self.ax.barh(row_idx, end - start, left=start, height=0.55, color=color, edgecolor="black")
+                if end - start >= 1:
+                    self.ax.text(
+                        (start + end) / 2,
+                        row_idx,
+                        label,
+                        ha="center",
+                        va="center",
+                        fontsize=8,
+                        fontweight="bold",
+                    )
+
+        self.ax.set_yticks(range(len(results)))
+        self.ax.set_yticklabels([r.algorithm for r in reversed(results)], fontsize=9)
+        self.ax.set_xlabel("Time Units")
+        self.ax.set_title("CPU Scheduling Timeline Comparison")
+        self.ax.grid(axis="x", linestyle="--", alpha=0.5)
+        self.fig.tight_layout()
+        self.canvas.draw()
+
+if name == "main":
+    root = tk.Tk()
+    app = SchedulerApp(root)
+    root.mainloop()
