@@ -1,5 +1,5 @@
 """
-Owner: Member 1 (Name: [Member 1 Full Name], Index: [Member 1 Index])
+Owner: Member 1 (Name: [Adjei Rachael Maku, Index: [225IT02000121+])
 Module 1: FCFS, Non-Preemptive SJF, and Preemptive SRTF
 """
 import copy
@@ -54,6 +54,7 @@ def run_fcfs(input_processes: List[Process]) -> SimulationResult:
         gantt.append((p.pid, p.start_time, p.completion_time))
 
     return finalize_metrics("FCFS", gantt, procs)
+
 def run_sjf(input_processes: List[Process]) -> SimulationResult:
     procs = copy.deepcopy(input_processes)
     n = len(procs)
@@ -77,4 +78,32 @@ def run_sjf(input_processes: List[Process]) -> SimulationResult:
         completed += 1
         gantt.append((current.pid, current.start_time, current.completion_time))
 
-    return finalize_metrics("SJF (Non-Preemptive)", gantt, procs)    
+    return finalize_metrics("SJF (Non-Preemptive)", gantt, procs) 
+
+def run_srtf(input_processes: List[Process]) -> SimulationResult:
+    procs = copy.deepcopy(input_processes)
+    n = len(procs)
+    completed = 0
+    time = 0
+    raw_gantt: List[Tuple[str, int, int]] = []
+
+    while completed < n:
+        ready = [p for p in procs if p.arrival_time <= time and p.remaining_time > 0]
+        if not ready:
+            raw_gantt.append(("IDLE", time, time + 1))
+            time += 1
+            continue
+
+        current = min(ready, key=lambda p: (p.remaining_time, p.arrival_time, p.pid))
+        if current.start_time == -1:
+            current.start_time = time
+
+        current.remaining_time -= 1
+        raw_gantt.append((current.pid, time, time + 1))
+        time += 1
+
+        if current.remaining_time == 0:
+            current.completion_time = time
+            completed += 1
+
+    return finalize_metrics("SRTF (Preemptive)", merge_gantt(raw_gantt), procs)       
