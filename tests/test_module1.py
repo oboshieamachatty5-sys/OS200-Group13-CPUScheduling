@@ -1,5 +1,5 @@
 """
-Owner: Member 1 (Name: [Member 1 Full Name], Index: [Member 1 Index])
+Owner: Member 1 (Name: [Adjei Rachael Maku], Index: [225IT02000121])
 Unit test verifying FCFS and SJF against hand-worked class values.
 """
 import unittest
