@@ -1,12 +1,13 @@
 """
-Owner: Member 3 (Name: [Member 3 Full Name], Index: [Member 3 Index])
+Owner: Member 3 (Name: Amanor Charlotte, Index: [225IT02000293])
 Main Project Task: Interactive Visual GUI + Live Parameter Controls + Gantt Chart Rendering
 """
+
 import sys
 from pathlib import Path
 
 
-PROJECT_ROOT = Path(file).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -79,7 +80,7 @@ class SchedulerApp:
             initialdir=str(PROJECT_ROOT / "data"),
             filetypes=[("JSON/CSV Files", "*.json *.csv")],
         )
-    if selected:
+        if selected:
             self.file_path.set(selected)
             self.run_simulation()
 
@@ -133,7 +134,7 @@ class SchedulerApp:
         self.fig.tight_layout()
         self.canvas.draw()
 
-if name == "main":
+if __name__ == "__main__":
     root = tk.Tk()
     app = SchedulerApp(root)
     root.mainloop()
